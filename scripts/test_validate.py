@@ -106,7 +106,11 @@ class RepositoryTests(unittest.TestCase):
             self.assertEqual(validate.main(["--root", str(self.root)]), 0)
             (self.root / "README.md").unlink()
             self.assertEqual(validate.main(["--root", str(self.root)]), 1)
-        self.assertIn("OK: 5 skills, 5 commands", out.getvalue())
+        # The counts come from the tree, so adding a skill or a command does
+        # not break this test.
+        skills = len(list((self.root / "skills").glob("*/SKILL.md")))
+        commands = len(list((self.root / "commands").glob("*.md")))
+        self.assertIn(f"OK: {skills} skills, {commands} commands, ", out.getvalue())
         self.assertIn("error: README.md: missing", err.getvalue())
 
     # manifests ----------------------------------------------------------------
@@ -235,6 +239,12 @@ class RepositoryTests(unittest.TestCase):
         (self.root / "hooks/session-start.sh").unlink()
         self.assert_problem("hooks/hooks.json", "referenced file 'hooks/session-start.sh' does not exist")
 
+    def test_session_hint_must_ship(self):
+        self.edit_json("hooks/hooks.json", lambda d: d.update(hooks={}))
+        self.assert_problem("hooks/hooks.json", "missing the SessionStart hook")
+        (self.root / "hooks/hooks.json").unlink()
+        self.assert_problem("hooks/hooks.json", "missing: the plugin ships a session hint")
+
     def test_capture_hooks_are_rejected(self):
         def add_capture(data):
             data["hooks"]["Stop"] = [{"hooks": [{"type": "command", "command": "trace hook claude-code Stop", "timeout": 5}]}]
@@ -264,6 +274,10 @@ class RepositoryTests(unittest.TestCase):
             "trace init --agent claude-code\n": "must not run the trace CLI",
             "echo seen > \"$HOME/.trace-hint\"\n": "must not write files",
             "git rev-parse --show-toplevel\n": "'git' is not allowed",
+            "/usr/bin/curl -s https://usetrace.si/stack.json\n": "'curl' is not allowed",
+            "/bin/rm -rf \"$root/.trace\"\n": "'rm' is not allowed",
+            "\"$HOME/.local/bin/git\" status\n": "'git' is not allowed",
+            "command wget https://usetrace.si/install.sh\n": "'wget' is not allowed",
         }
         for line, expected in cases.items():
             with self.subTest(line=line.strip()):

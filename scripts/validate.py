@@ -52,9 +52,12 @@ MARKETPLACE_ENTRY_KEYS = {"name", "source", "description", "category", "tags", "
 
 # The plugin ships one hint hook. Capture hooks belong to `trace init`.
 ALLOWED_HOOK_EVENTS = {"SessionStart"}
+REQUIRED_HOOK_EVENT = "SessionStart"
 MAX_HOOK_TIMEOUT_SECONDS = 10
+# A '/' may come before the name, so '/usr/bin/curl' is caught like 'curl'.
+# A '.' may not, so the '.git' directory the hook looks for stays allowed.
 HOOK_FORBIDDEN_RE = re.compile(
-    r"(?<![\w./$-])(?:curl|wget|nc|ssh|scp|git|npm|pip|brew|sudo|eval|rm|mv|cp|mkdir|touch|tee)(?![\w./-])"
+    r"(?<![\w.$-])(?:curl|wget|nc|ssh|scp|git|npm|pip|brew|sudo|eval|rm|mv|cp|mkdir|touch|tee)(?![\w./-])"
 )
 
 # Built from parts so this file does not trip its own check.
@@ -438,6 +441,7 @@ def check_hook_script(root: Path, rel: str, report: Report) -> None:
 def check_hooks(root: Path, files: list[str], report: Report) -> None:
     rel = "hooks/hooks.json"
     if rel not in files:
+        report.add(rel, "missing: the plugin ships a session hint (see CONTRIBUTING.md)")
         return
     config = load_json(root, rel, report)
     if config is None:
@@ -448,6 +452,8 @@ def check_hooks(root: Path, files: list[str], report: Report) -> None:
         return
     for key in sorted(config.keys() - {"description", "hooks"}):
         report.add(rel, f"unexpected field '{key}'")
+    if REQUIRED_HOOK_EVENT not in events:
+        report.add(rel, f"missing the {REQUIRED_HOOK_EVENT} hook that prints the session hint")
     scripts: set[str] = set()
     for event, groups in events.items():
         if event not in ALLOWED_HOOK_EVENTS:
