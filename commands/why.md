@@ -15,9 +15,15 @@ Target: `$ARGUMENTS`
    ```
 
    `--messages` adds the conversation around the edit. `trace why --json <file>:<line>` returns the same answer as a JSON list of records, each with `step`, `agent`, `time`, `prompt`, `reasoning`, `commit` and `confidence`.
-3. For the whole turn, run `trace show <step>` with the step number from the answer.
+3. For the whole turn, run `trace show <step>` with the step number from the answer. Skip this when the answer has no step.
 4. Answer in plain language. Say what the user asked for in that turn, what the agent said it was doing, and how reliable the attribution is. `confidence` is `exact`, `normalized` (the line matched after reformatting), `inferred` or `uncertain`.
 
-Two answers carry a commit and no step. `present at baseline` means the line was there before Trace started recording. `origin uncertain` means Trace could not match the line to its history. In both cases say that Trace has no recorded reason. Never invent one.
+Three answers have no step:
+
+- `present at baseline` (agent `baseline`): the line was there before Trace started recording.
+- `edited by you` (agent `human`): someone changed the line outside an agent turn.
+- A message that starts with `origin uncertain` (agent `unknown`): Trace could not match the line to its recorded history.
+
+Each of them includes a commit only when the line has been committed. In all three cases say that Trace has no recorded reason. Never invent one.
 
 If `trace` is missing, or it fails with `trace is not initialized`, say so and point to `/trace:setup`.

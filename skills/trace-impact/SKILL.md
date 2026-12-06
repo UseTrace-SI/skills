@@ -21,7 +21,7 @@ Use this skill before renaming symbols, changing function signatures, or refacto
    trace-graph neighbors SymbolName
    trace-graph impact SymbolName --direction callers --depth 3 --json
    ```
-   `--direction` is `callers`, `callees` or `both`. `--depth` goes from 1 to 20 and defaults to 3. The `trace` MCP server offers the same query as the `graph_impact` tool, with `symbol`, `direction` and `depth` arguments.
+   `--direction` is `callers`, `callees` or `both`. `--depth` goes from 1 to 20 and defaults to 3. The `trace` MCP server offers a narrower form of this query as the `graph_impact` tool, with the arguments `symbol`, `direction` (`callers` or `callees`) and `depth` (1 to 10). The tool ignores any other `direction` or `depth` without an error and answers with the defaults, callers at depth 3. Use the CLI for `both` or a larger depth.
 3. **Inspect local diff impact & boundaries before committing:**
    ```sh
    trace-graph inspect changes

@@ -35,7 +35,11 @@ Use this skill when investigating unfamiliar code, debugging regressions, or rev
 
 - `confidence` is `exact`, `normalized`, `inferred` or `uncertain`.
 - Lines marked `normalized` matched after formatting changes (e.g. `gofmt` / `prettier`).
-- A line that predates recording is reported as `present at baseline`, and a line Trace cannot match as `origin uncertain`. Both carry a commit and no step.
+- Three answers have no step and no recorded reason, so there is nothing to pass to `trace show`:
+  - `present at baseline` (agent `baseline`): the line predates recording.
+  - `edited by you` (agent `human`): someone changed the line outside an agent turn.
+  - A message that starts with `origin uncertain` (agent `unknown`): Trace cannot match the line to its recorded history.
+- Each of those answers includes a commit only when the line has been committed.
 - Never invent an agent attribution for lines reported as uncertain.
 
 ## Requirements
