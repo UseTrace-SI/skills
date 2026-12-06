@@ -48,6 +48,8 @@ Removing the plugin leaves Trace itself alone. `trace uninstall` removes Trace's
 
 `/trace:setup` and `/trace:rewind` change things, so only you can start them. Claude cannot invoke them on its own.
 
+`trace doctor` looks for capture hooks inside the repository only. If you record Claude Code through user-level hooks (`trace setup --agent claude-code`), it reports `agent integration installed` as failed and suggests `trace init`. `/trace:status` and `/trace:setup` treat that result as expected and do not suggest `trace init`, which would add a second set of capture hooks.
+
 ### Skills
 
 Claude loads a skill on its own when a task matches its description. Each one is also available as a command, for example `/trace:trace-why`.
@@ -91,7 +93,9 @@ curl -fsSL https://usetrace.si/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-The installer supports macOS and Linux on Intel and ARM, and needs Git. It installs `trace`, `trace-brain`, `trace-graph` and the `trc` alias into `$HOME/.local/bin` and verifies their checksums. Set `TRACE_INSTALL_DIR` to use another directory. macOS ships an unrelated `trace` command of its own, so keep the install directory ahead of the system directories on `PATH`, as the `export` line above does. To build the CLI from source instead, clone [trace-cli](https://github.com/UseTrace-SI/trace-cli) and run `make build`, which needs Go 1.26.0 or newer.
+The installer supports macOS and Linux on Intel and ARM, and needs `curl`, `tar` and either `shasum` or `sha256sum`. It installs `trace`, `trace-brain`, `trace-graph` and the `trc` alias into `$HOME/.local/bin` and verifies their checksums. Set `TRACE_INSTALL_DIR` to use another directory. macOS ships an unrelated `trace` command of its own, so keep the install directory ahead of the system directories on `PATH`, as the `export` line above does. Trace itself needs Git, because it records only inside Git repositories.
+
+To build the CLI from source instead, clone [trace-cli](https://github.com/UseTrace-SI/trace-cli) and run `make build`, which needs Go 1.26.0 or newer. That writes `bin/trace` inside the clone, so put that file on `PATH` yourself. It does not build Trace Brain or Trace Graph, which the `trace-context` and `trace-impact` skills use. Those come with the installer, or from `make companions` when clones of trace-brain and trace-graph sit next to the trace-cli clone.
 
 Then tell Trace which agent to record, in each Git repository you work in:
 
@@ -129,7 +133,7 @@ A project's `.agents/skills/` is read by every agent in this table except Claude
 | GitHub Copilot CLI | `.agents/skills/`, `.github/skills/`, `.claude/skills/` | `~/.agents/skills/`, `~/.copilot/skills/` | `trace init --agent copilot` |
 | Antigravity | `.agents/skills/` | `~/.gemini/config/skills/` | `trace init --agent agy` |
 
-The directories come from each agent's documentation, read on 2026-12-06: [Claude Code](https://code.claude.com/docs/en/skills), [Codex](https://developers.openai.com/codex/skills), [Cursor](https://cursor.com/docs/skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [OpenCode](https://opencode.ai/docs/skills/), [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills) and [Antigravity](https://antigravity.google/docs/skills). For an agent that is not listed, use the skills directory its documentation names.
+The directories come from each agent's documentation, read on 2026-12-06: [Claude Code](https://code.claude.com/docs/en/skills), [Codex](https://learn.chatgpt.com/docs/build-skills), [Cursor](https://cursor.com/docs/skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [OpenCode](https://opencode.ai/docs/skills/), [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) and [Antigravity](https://antigravity.google/docs/skills/). For an agent that is not listed, use the skills directory its documentation names.
 
 A copy install gives you the five skills. The `/trace:*` commands and the session hint belong to the Claude Code plugin. Copied skills do not update themselves: pull this repository and copy again.
 

@@ -59,6 +59,7 @@ If you changed `.github/workflows/`, run [actionlint](https://github.com/rhysd/a
 - It reads local state only. It does not use the network, write files or run `trace`.
 - It prints at most one line and always exits 0.
 - A new case needs a test in `scripts/test-session-start.sh`.
+- The validator fails when `hooks/hooks.json` or its `SessionStart` hook is missing, and when the script names a command such as `curl`, `git` or `rm`, with or without a path in front. That check is a lint for honest mistakes, not a sandbox, so review the script by hand as well.
 
 ## Versions
 
