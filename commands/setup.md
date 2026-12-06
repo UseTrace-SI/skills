@@ -23,7 +23,9 @@ If `trace` is not found:
    curl -fsSL https://usetrace.si/install.sh | sh
    ```
 
-   Tell them what it does. It supports macOS and Linux on Intel and ARM and needs Git. It downloads `trace`, `trace-brain`, `trace-graph` and the `trc` alias into `$HOME/.local/bin` and verifies their checksums. It needs no sudo and does not edit shell profiles, so `$HOME/.local/bin` has to be on `PATH`. Setting `TRACE_INSTALL_DIR` changes the directory. The alternative is to build the CLI from a clone of https://github.com/UseTrace-SI/trace-cli with `make build`, which needs Go 1.26.0 or newer.
+   Tell them what it does. It supports macOS and Linux on Intel and ARM, and needs `curl`, `tar` and either `shasum` or `sha256sum`. It downloads `trace`, `trace-brain`, `trace-graph` and the `trc` alias into `$HOME/.local/bin` and verifies their checksums. It needs no sudo and does not edit shell profiles, so `$HOME/.local/bin` has to be on `PATH`. Setting `TRACE_INSTALL_DIR` changes the directory. Trace itself needs Git, because it records only inside Git repositories.
+
+   The alternative is to build the CLI from a clone of https://github.com/UseTrace-SI/trace-cli with `make build`, which needs Go 1.26.0 or newer. That writes `bin/trace` inside the clone and nothing else: the user has to put that file on `PATH`, and it does not build `trace-brain` or `trace-graph`. Those come with the installer, or from `make companions` when clones of trace-brain and trace-graph sit next to the trace-cli clone.
 
    Run the installer yourself only if the user explicitly asks you to. Otherwise stop here and ask them to run `/trace:setup` again once `trace version` works.
 
@@ -67,7 +69,14 @@ trace init --agent claude-code --if-needed
 
 ## 4. Verify and hand back
 
-Run `trace status` and `trace doctor`, and report the result in a few lines. If `trace status` still says `trace is not initialized` and the user-level hooks are installed, that is expected until the next session starts.
+Run `trace status` and `trace doctor`, and report the result in a few lines.
+
+If Claude Code is recorded through user-level hooks (the first case in step 2, or `trace setup` chosen in step 3), `trace doctor` reports problems that are expected, because it looks for capture hooks inside the repository only:
+
+- Until the next Claude Code session starts in this repository, there is no store yet. `trace status` says `trace is not initialized`, and `trace doctor` fails several checks and prints `run: trace init` next to them.
+- Once the store exists, `trace doctor` still marks `agent integration installed` as failed, prints `run: trace init --agent NAME`, ends with `doctor found issues` and exits with status 1.
+
+Tell the user that these lines are expected with user-level hooks. Do not recommend or run `trace init` because of them: it would add project hooks on top of the user-level ones. Report any other failed check as usual.
 
 If `trace init` ran, also run `git status --short` and tell the user:
 
